@@ -1,0 +1,3 @@
+torch>=2.1.0
+transformer_engine[pytorch]>=1.0.0
+pyyaml>=6.0

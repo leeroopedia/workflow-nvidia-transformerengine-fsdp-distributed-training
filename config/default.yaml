@@ -1,0 +1,45 @@
+# Default training configuration for FSDP + Transformer Engine
+# ============================================================
+
+# Model architecture
+model:
+  num_heads: 16              # Number of attention heads
+  head_dim: 128              # Dimension per attention head (hidden_size = num_heads * head_dim)
+  num_layers: 3              # Number of stacked TransformerLayer blocks
+  layer_type: "transformerlayer"  # TE module: transformerlayer, multiheadattention, layernormmlp, etc.
+
+# Training
+training:
+  batch_size: 32             # Per-GPU batch size
+  seq_length: 1048           # Input sequence length
+  num_iters: 5               # Number of training iterations
+  learning_rate: 0.0001      # Adam optimizer learning rate
+  seed: 1234                 # Random seed for reproducibility
+  dtype: "bf16"              # Parameter dtype: bf16, fp16, fp32
+
+# FP8 precision
+fp8:
+  enabled: true              # Enable FP8 via te.autocast
+  format: "hybrid"           # FP8 format: hybrid (E4M3 forward / E5M2 backward)
+  amax_history_len: 32       # Delayed scaling amax history window
+  amax_compute_algo: "max"   # Amax reduction algorithm: max, most_recent
+
+# FSDP
+fsdp:
+  defer_init: true           # Use meta device for deferred initialization
+  te_fsdp: true              # Enable TE-specific FSDP buffer sharding
+  mixed_precision: true      # Enable FSDP mixed precision (param_dtype + fp32 reduce)
+
+# Activation checkpointing
+checkpointing:
+  enabled: false             # Enable activation checkpointing
+  layer_type: "transformerlayer"  # Which layer type to checkpoint
+
+# Profiling
+profiling:
+  memory: false              # Enable CUDA memory profiling
+  output_file: null          # Memory profile output path (null = auto-generated)
+
+# Logging
+logging:
+  verbose: false             # Print from all ranks (not just rank 0)
